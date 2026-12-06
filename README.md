@@ -113,11 +113,14 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 | `index.html`, `app.js` | the prototype UI, four workflow steps |
 | `pipeline.js` | Step 1 - clustering, theme ranking, quote selection, fee detection |
 | `generators.js` | Steps 2 and 3 - the pulse and the fee explainer |
+| `refine.js` | live guardrails + the instruction-driven editor (offline rules, optional Claude) |
 | `mcp-browser.js` | in-page MCP host, mirrors the stdio server exactly |
 | `mcp-server/server.mjs` | **real MCP server**, JSON-RPC over stdio, zero dependencies |
 | `mcp-server/test-client.mjs` | drives the server, 27 checks, writes `outputs/` |
 | `data/reviews.csv` | 10,832 public reviews, the full corpus |
 | `data/corpus.js` | the 1,328 substantive reviews the page analyses live |
+| `tests/refine.test.js` | 25 checks on the guardrails and edit rules (`node tests/refine.test.js`) |
+| `tools/collect_reviews.py` | re-collects the 12-week review window |
 | `outputs/` | the appended doc, the structured entry, the email draft, the audit log |
 | `sources.csv` | the 6 official URLs |
 
@@ -127,7 +130,29 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 
 Approval is enforced in **two independent places**, and both refuse by default.
 
-### In the prototype - the Publish section
+### Before the gate - review, edit, instruct
+
+Nothing is published as generated. Step 3 of the page is an editor for the
+three documents (weekly pulse, fee explainer, email draft), and the approval
+payloads are built from **what you edited**, not from the original draft.
+
+- **Edit directly** in the text box; the preview and checks update as you type.
+  Undo, Redo and Reset-to-generated are on every document.
+- **Ask for a change** in plain words. Without any key, a built-in rule engine
+  handles common edits offline - "make it shorter", "remove quote 2", "focus
+  actions on support", "replace action 3 with ...", "simplify", "remove bullet
+  4", "subject: ...", "to a@b.com". It states what it understood, and says so
+  when it did not. With your own Claude API key (kept in the tab only, never
+  saved), free-form instructions go to Claude, and the result is held to the
+  same checks as a hand edit.
+- **Live checks** enforce the brief and block approval while any fails:
+  pulse <= 250 words, exactly 3 quotes and 3 actions, all four sections;
+  **every quote must still appear word for word in the 10,832 real reviews**
+  (an invented or altered quote is caught); explainer <= 6 bullets, exactly
+  2 `https` source links, a "Last checked" date, no advice wording; email
+  subject in the required format and valid recipients.
+
+### In the prototype - the Approve section
 
 Both tool calls are rendered with their **full JSON payload** before anything
 runs. The Approve button stays disabled until you have:
@@ -135,7 +160,7 @@ runs. The Approve button stays disabled until you have:
 1. ticked *"I have reviewed what these will write"*, and
 2. entered a name, which is recorded in the audit log
 
-There is also a **"Try without approving"** button. It issues both calls with
+There is also a **"Test the safety gate"** button. It issues both calls with
 the `approved` flag missing. Both are refused, nothing is written, and the
 rejections appear in the audit log. The gate is demonstrable, not asserted.
 
