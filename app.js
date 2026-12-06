@@ -178,16 +178,7 @@
     }).join('');
     var s = $('ckstat'); s.textContent = bad ? bad + ' to fix' : 'All pass'; s.className = 'chip' + (bad ? ' red' : '');
   }
-  function renderPreview() {
-    var pv = $('preview');
-    if (active === 'pulse') pv.innerHTML = '<div class="doc">' + md(DOCS.pulse.cur) + '</div>';
-    else if (active === 'explainer') pv.innerHTML = '<div class="doc">' + md(DOCS.explainer.cur) + '</div>';
-    else {
-      var e = DOCS.email.cur;
-      pv.innerHTML = '<div class="mail"><div class="mailh"><label>To</label><div>' + esc((e.to || []).join(', ')) + '</div><label>Subject</label><div><b>' + esc(e.subject) +
-        '</b></div><label>Status</label><div><span class="chip amber">Draft - never sent</span></div></div><div class="mailb doc">' + md(emailBody()) + '</div></div>';
-    }
-  }
+  function renderPreview() {}
   function renderTabs(c) {
     ['pulse', 'explainer', 'email'].forEach(function (k) {
       var t = $('tab-' + k), bad = c[k].some(function (x) { return !x.ok; });

@@ -130,13 +130,13 @@ section.blk{margin-top:64px}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .tab .dot{width:8px;height:8px;border-radius:50%;background:var(--green)} .tab .dot.bad{background:#EF6A5E}
-.ws{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:16px;align-items:start}
+.ws{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:16px;align-items:start}
 .pane h4{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:800}
 .phead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
 .phead .sp{flex:1}
 .tbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
 .tbtn:hover:not(:disabled){background:var(--soft);color:var(--ink)} .tbtn:disabled{opacity:.4;cursor:not-allowed}
-textarea.ed{display:block;width:100%;min-height:360px;resize:vertical;border:0;background:var(--card);padding:16px;font:13px/1.65 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--ink);outline:none;border-radius:0 0 var(--r) var(--r)}
+textarea.ed{display:block;width:100%;min-height:420px;resize:vertical;border:0;background:var(--card);padding:16px;font:13px/1.65 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--ink);outline:none;border-radius:0 0 var(--r) var(--r)}
 .counter{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .counter.ok{color:var(--greenD)} .counter.bad{color:var(--red)}
 .ask{margin-top:14px;padding:16px;border:1px solid var(--blueL);background:var(--blueS);border-radius:var(--r)}
@@ -230,8 +230,8 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
   <nav class="steps" aria-label="Workflow steps">
     <a href="#insights" data-s="insights"><b>1</b> Insights</a>
     <a href="#fee" data-s="fee"><b>2</b> The fee</a>
-    <a href="#edit" data-s="edit"><b>3</b> Review &amp; edit</a>
-    <a href="#approve" data-s="approve"><b>4</b> Approve</a>
+    <a href="#approve" data-s="approve"><b>3</b> Approve</a>
+    <a href="#edit" data-s="edit"><b>4</b> Review &amp; edit</a>
   </nav>
   <div class="sp"></div>
   <button class="iconbtn" id="themebtn" aria-label="Toggle dark mode" title="Toggle dark mode">&#9680;</button>
@@ -277,10 +277,32 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
     </div>
   </section>
 
-  <!-- 3 EDIT -->
+  <!-- 3 APPROVE -->
+  <section class="blk reveal" id="approve">
+    <div class="shead"><div class="num">3</div><div><h2>Approve &amp; publish</h2>
+      <p>Two actions are ready. They use the current text of the drafts (you can edit them in step 4). Neither has run, nothing is written, and no email is sent until you approve.</p></div>
+      <span class="chip blue r" id="s4sub"></span></div>
+    <div class="acts" id="toolcalls"></div>
+    <div class="gate">
+      <h3>Your approval</h3>
+      <p class="lead">Approving runs both actions. The email is saved as a draft and is never sent.</p>
+      <div class="block" id="block" role="alert"></div>
+      <div class="allok" id="allok">&#10003; All checks pass on all three documents.</div>
+      <label class="chk"><input type="checkbox" id="ack"> I have reviewed what these will write</label>
+      <div class="row">
+        <input type="text" id="approver" placeholder="Your name (recorded in the audit log)" autocomplete="off" aria-label="Your name">
+        <button class="btn pri" id="approve-btn" disabled>Approve &amp; run</button>
+        <button class="btn sec" id="tryunapproved">Test the safety gate</button>
+        <button class="btn sec" id="resetbtn">Reset</button>
+      </div>
+    </div>
+    <div id="mcpout" style="margin-top:18px"></div>
+  </section>
+
+  <!-- 4 REVIEW & EDIT -->
   <section class="blk reveal" id="edit">
-    <div class="shead"><div class="num">3</div><div><h2>Review &amp; edit before anything is published</h2>
-      <p>These drafts are yours to change. Edit the text directly, or tell the assistant what you want. Checks on the right re-run after every change and must pass before you can approve.</p></div></div>
+    <div class="shead"><div class="num">4</div><div><h2>Review &amp; edit</h2>
+      <p>Not quite right? Edit the drafts directly, or tell the assistant what to change. Checks on the right re-run after every edit and must pass. After editing, approve again above to log the new version.</p></div></div>
     <div class="tabs" role="tablist" aria-label="Documents">
       <button class="tab" role="tab" id="tab-pulse" data-k="pulse" aria-selected="true">Weekly pulse <span class="dot"></span></button>
       <button class="tab" role="tab" id="tab-explainer" data-k="explainer" aria-selected="false">Fee explainer <span class="dot"></span></button>
@@ -316,31 +338,8 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
       </div>
       <div>
         <div class="card" style="margin-bottom:14px"><div class="phead"><h4>Checks</h4><span class="sp"></span><span class="chip" id="ckstat"></span></div><div class="checks" id="checks"></div></div>
-        <div class="card"><div class="phead"><h4>Live preview</h4></div><div class="prev" id="preview"></div></div>
       </div>
     </div>
-  </section>
-
-  <!-- 4 APPROVE -->
-  <section class="blk reveal" id="approve">
-    <div class="shead"><div class="num">4</div><div><h2>Approve &amp; publish</h2>
-      <p>Two actions are ready. They use exactly what you edited above. Neither has run, nothing is written, and no email is sent until you approve.</p></div>
-      <span class="chip blue r" id="s4sub"></span></div>
-    <div class="acts" id="toolcalls"></div>
-    <div class="gate">
-      <h3>Your approval</h3>
-      <p class="lead">Approving runs both actions. The email is saved as a draft and is never sent.</p>
-      <div class="block" id="block" role="alert"></div>
-      <div class="allok" id="allok">&#10003; All checks pass on all three documents.</div>
-      <label class="chk"><input type="checkbox" id="ack"> I have reviewed what these will write</label>
-      <div class="row">
-        <input type="text" id="approver" placeholder="Your name (recorded in the audit log)" autocomplete="off" aria-label="Your name">
-        <button class="btn pri" id="approve-btn" disabled>Approve &amp; run</button>
-        <button class="btn sec" id="tryunapproved">Test the safety gate</button>
-        <button class="btn sec" id="resetbtn">Reset</button>
-      </div>
-    </div>
-    <div id="mcpout" style="margin-top:18px"></div>
   </section>
 
   <footer id="foot"></footer>

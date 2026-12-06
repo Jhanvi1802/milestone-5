@@ -130,13 +130,14 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 
 Approval is enforced in **two independent places**, and both refuse by default.
 
-### Before the gate - review, edit, instruct
+### Review, edit, instruct (step 4 on the page)
 
-Nothing is published as generated. Step 3 of the page is an editor for the
-three documents (weekly pulse, fee explainer, email draft), and the approval
-payloads are built from **what you edited**, not from the original draft.
+Step 4 is an editor for the three documents (weekly pulse, fee explainer, email
+draft). The approval payloads in step 3 are always built from the **current
+edited text**, and editing after a publish shows a banner asking you to approve
+again, so the logged version can never differ from what you reviewed.
 
-- **Edit directly** in the text box; the preview and checks update as you type.
+- **Edit directly** in the text box; the checks update as you type.
   Undo, Redo and Reset-to-generated are on every document.
 - **Ask for a change** in plain words. Without any key, a built-in rule engine
   handles common edits offline - "make it shorter", "remove quote 2", "focus
