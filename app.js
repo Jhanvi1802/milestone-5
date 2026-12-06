@@ -124,21 +124,27 @@
     '<p>Of <b>' + chargeTheme.count + '</b> reviews about charges, <b>' + A.feeIssue.count + '</b> name this one, and <b>' + A.feeIssue.negative +
     '</b> of those come from users who rated the app 1 or 2 stars. Nothing else comes close.</p>' + ex;
 
-  /* ---------- 3. documents + editor state ---------- */
+  /* ---------- 3. documents + chat workspace ---------- */
   var DEFAULT_TO = ['product-team@internal', 'support-leads@internal'];
   var DOCS = {
-    pulse: { gen: GEN_PULSE.markdown, cur: GEN_PULSE.markdown, hist: [], fut: [] },
-    explainer: { gen: GEN_FEE.markdown, cur: GEN_FEE.markdown, hist: [], fut: [] },
-    email: { gen: { to: DEFAULT_TO.slice(), subject: 'Weekly Product Pulse + Customer Clarification - ' + GEN_PULSE.date, note: '' }, hist: [], fut: [] }
+    pulse: { gen: GEN_PULSE.markdown, cur: GEN_PULSE.markdown, hist: [], fut: [], chat: [] },
+    explainer: { gen: GEN_FEE.markdown, cur: GEN_FEE.markdown, hist: [], fut: [], chat: [] },
+    email: { gen: { to: DEFAULT_TO.slice(), subject: 'Weekly Product Pulse + Customer Clarification - ' + GEN_PULSE.date, note: '' }, hist: [], fut: [], chat: [] }
   };
   DOCS.email.cur = JSON.parse(JSON.stringify(DOCS.email.gen));
-  var active = 'pulse', ran = false;
+  var active = 'pulse', ran = false, manual = false;
   var TITLES = { pulse: 'Weekly pulse', explainer: 'Fee explainer', email: 'Email draft' };
   var CHIPS = {
     pulse: ['Make it shorter', 'Focus actions on support', 'Focus actions on reliability', 'Remove quote 2', 'Add note: Support volume is rising week on week.'],
     explainer: ['Simplify', 'Remove bullet 6', 'Add bullet ...'],
-    email: ['Add intro: Hi team, quick read before standup.', 'Subject: Weekly Product Pulse + Customer Clarification - ' + GEN_PULSE.date]
+    email: ['Add intro: Hi team, quick read before standup.', 'Send it to lead@company.com, ops@company.com']
   };
+  var GREETING = {
+    pulse: function () { return 'Here is this week\'s pulse (<b>' + R.words(DOCS.pulse.gen) + ' words</b>). Tell me what to change: shorter, a different focus for the actions, drop a quote, add a note.'; },
+    explainer: function () { return 'This is the customer-facing explainer for <b>' + esc(R.parseExplainer(DOCS.explainer.gen).title) + '</b>. I can simplify it, drop or reword a bullet, or add one (up to 6).'; },
+    email: function () { return 'The email goes to product and support as a <b>draft, never sent</b>. I can change the recipients, the subject, or add an opening line.'; }
+  };
+  Object.keys(DOCS).forEach(function (k) { DOCS[k].chat.push({ who: 'ai', html: GREETING[k]() }); });
 
   function emailBody() {
     var e = DOCS.email.cur, p = R.parseExplainer(DOCS.explainer.cur);
@@ -155,11 +161,8 @@
   }
   function mailArgs() { var e = DOCS.email.cur; return { to: e.to, subject: e.subject, body: emailBody() }; }
 
-  function allChecks() {
-    return { pulse: R.check('pulse', DOCS.pulse.cur, CTX), explainer: R.check('explainer', DOCS.explainer.cur, CTX), email: R.check('email', DOCS.email.cur, CTX) };
-  }
+  function allChecks() { return { pulse: R.check('pulse', DOCS.pulse.cur, CTX), explainer: R.check('explainer', DOCS.explainer.cur, CTX), email: R.check('email', DOCS.email.cur, CTX) }; }
   function failing(c) { var n = []; ['pulse', 'explainer', 'email'].forEach(function (k) { c[k].forEach(function (x) { if (!x.ok) n.push({ k: k, x: x }); }); }); return n; }
-
   function isEdited(k) { return JSON.stringify(DOCS[k].cur) !== JSON.stringify(DOCS[k].gen); }
   function snapshot(k) { return typeof DOCS[k].cur === 'string' ? DOCS[k].cur : JSON.stringify(DOCS[k].cur); }
   function restore(k, s) { DOCS[k].cur = typeof DOCS[k].gen === 'string' ? s : JSON.parse(s); }
@@ -174,30 +177,33 @@
   function renderChecks(c) {
     var list = c[active], bad = list.filter(function (x) { return !x.ok; }).length;
     $('checks').innerHTML = list.map(function (x) {
-      return '<div class="ck ' + (x.ok ? 'ok' : 'no') + '"><i>' + (x.ok ? '✓' : '✕') + '</i><div>' + esc(x.label) + '<small>' + esc(x.detail) + '</small></div></div>';
+      return '<div class="ck ' + (x.ok ? 'ok' : 'no') + '"><i>' + (x.ok ? '\u2713' : '\u2715') + '</i><div>' + esc(x.label) + '<small>' + esc(x.detail) + '</small></div></div>';
     }).join('');
-    var s = $('ckstat'); s.textContent = bad ? bad + ' to fix' : 'All pass'; s.className = 'chip' + (bad ? ' red' : '');
+    var s = $('ckstat'); s.textContent = bad ? bad + ' of ' + list.length + ' checks to fix' : 'All ' + list.length + ' checks pass'; s.className = 'chip' + (bad ? ' red' : '');
+    if (bad) $('ckbar').open = true;
   }
-  function renderPreview() {}
+  function renderCanvas() {
+    var pv = $('canvas');
+    if (active === 'pulse') pv.innerHTML = md(DOCS.pulse.cur);
+    else if (active === 'explainer') pv.innerHTML = md(DOCS.explainer.cur);
+    else {
+      var e = DOCS.email.cur;
+      pv.innerHTML = '<div class="mail"><div class="mailh" style="display:grid"><label>To</label><div>' + esc((e.to || []).join(', ')) + '</div><label>Subject</label><div><b>' + esc(e.subject) +
+        '</b></div><label>Status</label><div><span class="chip amber">Draft - never sent</span></div></div><div class="mailb doc">' + md(emailBody()) + '</div></div>';
+    }
+  }
   function renderTabs(c) {
     ['pulse', 'explainer', 'email'].forEach(function (k) {
       var t = $('tab-' + k), bad = c[k].some(function (x) { return !x.ok; });
-      t.setAttribute('aria-selected', k === active); t.querySelector('.dot').className = 'dot' + (bad ? ' bad' : '');
-      t.tabIndex = k === active ? 0 : -1;
+      t.setAttribute('aria-selected', k === active); t.querySelector('.dot').className = 'dot' + (bad ? ' bad' : ''); t.tabIndex = k === active ? 0 : -1;
     });
   }
-  function renderActions() {
-    var box = $('toolcalls'); box.innerHTML = '';
-    function clip(o) { var c = JSON.parse(JSON.stringify(o)); if (c.weekly_pulse) c.weekly_pulse = c.weekly_pulse.slice(0, 160) + '... [' + o.weekly_pulse.length + ' chars]';
-      if (c.body) c.body = c.body.slice(0, 160) + '... [' + o.body.length + ' chars]'; return JSON.stringify(c, null, 2); }
-    [{ ico: '☰', t: 'Log this week to the team doc', tool: 'append_to_doc', d: 'Appends the update and the fee explanation as one dated entry.', a: docArgs() },
-     { ico: '✉', t: 'Draft the email to product + support', tool: 'create_email_draft', d: 'Writes a draft only. It is never sent.', a: mailArgs() }
-    ].forEach(function (c) {
-      var d = el('div', 'card act');
-      d.innerHTML = '<div class="ah"><div class="ico">' + c.ico + '</div><div><h4>' + c.t + '</h4></div><span class="chip blue" data-status style="margin-left:auto">' + (ran ? 'Done' : 'Not run') + '</span></div>' +
-        '<p>' + c.d + '</p><details><summary>See exactly what ' + c.tool + ' will write</summary><pre class="json">' + esc(clip(c.a)) + '</pre></details>';
-      box.appendChild(d);
-    });
+  function renderSummary() {
+    var d = docArgs(), m = mailArgs();
+    $('summary').innerHTML =
+      '<div class="si"><span class="n">1</span><div><b>Log this week to the team doc</b><small>' + esc(d.date) + ' &middot; ' + d.top_themes.length + ' themes &middot; ' + esc(d.identified_fee_issue) + ' explainer (' + d.explanation_bullets.length + ' bullets, ' + d.source_links.length + ' sources)</small></div></div>' +
+      '<div class="si"><span class="n">2</span><div><b>Create the email draft (never sent)</b><small>To ' + esc(m.to.join(', ')) + ' &middot; "' + esc(m.subject) + '"</small></div></div>';
+    $('payload').textContent = JSON.stringify({ append_to_doc: d, create_email_draft: m }, null, 2);
   }
   function renderGate(c) {
     var f = failing(c), blk = $('block'), ok = $('allok');
@@ -208,14 +214,27 @@
       Array.prototype.forEach.call(blk.querySelectorAll('[data-fix]'), function (a) { a.addEventListener('click', function () { setActive(a.getAttribute('data-fix')); $('edit').scrollIntoView(); }); });
     } else { blk.classList.remove('show'); ok.classList.add('show'); }
     $('approve-btn').disabled = !(f.length === 0 && $('ack').checked && $('approver').value.trim().length >= 2);
-    $('s4sub').textContent = ran ? 'Ran - edit again to re-run' : (f.length ? 'Blocked by checks' : 'Ready for approval');
+    $('s4sub').textContent = ran ? 'Published - edit again to re-run' : (f.length ? 'Blocked by checks' : 'Ready for approval');
   }
-
+  function renderThread() {
+    var t = $('thread'); t.innerHTML = '';
+    DOCS[active].chat.forEach(function (m, i) {
+      var d = el('div', 'msg ' + (m.who === 'me' ? 'me' : 'ai') + (m.kind ? ' ' + m.kind : ''));
+      d.innerHTML = m.html;
+      if (m.undo && i === DOCS[active].chat.length - 1 && DOCS[active].hist.length) {
+        var b = el('button', 'lnk', '\u21B6 Undo this change'); b.type = 'button'; b.addEventListener('click', doUndo); d.appendChild(b);
+      }
+      t.appendChild(d);
+    });
+    t.scrollTop = t.scrollHeight;
+  }
   function renderAll() {
-    var c = allChecks(), k = active, d = DOCS[k];
-    $('edtitle').textContent = TITLES[k];
-    var isEmail = k === 'email';
-    $('editor').style.display = isEmail ? 'none' : 'block'; $('mailfields').style.display = isEmail ? 'grid' : 'none';
+    var c = allChecks(), k = active, d = DOCS[k], isEmail = k === 'email';
+    $('edtitle').textContent = TITLES[k]; $('editing').textContent = 'Editing: ' + TITLES[k];
+    $('canvas').style.display = manual ? 'none' : 'block';
+    $('editor').style.display = manual && !isEmail ? 'block' : 'none';
+    $('mailfields').style.display = manual && isEmail ? 'grid' : 'none';
+    $('manual').setAttribute('aria-pressed', manual); $('manual').textContent = manual ? '\u2713 Done editing' : '\u270E Edit text';
     if (!isEmail && document.activeElement !== $('editor')) $('editor').value = d.cur;
     if (isEmail) {
       var e = d.cur;
@@ -225,15 +244,15 @@
     }
     $('edited').style.display = isEdited(k) ? 'inline-flex' : 'none';
     $('undo').disabled = !d.hist.length; $('redo').disabled = !d.fut.length; $('resetdoc').disabled = !isEdited(k);
-    renderCounter(); renderChecks(c); renderPreview(); renderTabs(c); renderActions(); renderGate(c);
+    renderCounter(); renderChecks(c); renderCanvas(); renderTabs(c); renderSummary(); renderGate(c);
   }
   function renderChips() {
     var box = $('qchips'); box.innerHTML = '';
-    CHIPS[active].forEach(function (t) { var b = el('button', 'qchip', t.length > 46 ? t.slice(0, 44) + '...' : t); b.type = 'button';
-      b.addEventListener('click', function () { $('instr').value = t; $('instr').focus(); }); box.appendChild(b); });
-    $('instr').placeholder = { pulse: 'e.g. make it shorter, or focus the actions on support', explainer: 'e.g. simplify, or remove bullet 4', email: 'e.g. add intro: Hi team..., or change the recipients' }[active];
+    CHIPS[active].forEach(function (t) { var b = el('button', 'qchip', t.length > 40 ? t.slice(0, 38) + '...' : t); b.type = 'button';
+      b.addEventListener('click', function () { $('instr').value = t; autosize(); $('instr').focus(); }); box.appendChild(b); });
+    $('instr').placeholder = { pulse: 'Message the assistant, e.g. "make it shorter"', explainer: 'Message the assistant, e.g. "simplify"', email: 'Message the assistant, e.g. "add intro: Hi team"' }[active];
   }
-  function setActive(k) { active = k; $('say').className = 'say'; renderChips(); renderAll(); }
+  function setActive(k) { active = k; renderChips(); renderAll(); renderThread(); }
   ['pulse', 'explainer', 'email'].forEach(function (k) { $('tab-' + k).addEventListener('click', function () { setActive(k); }); });
   var order = ['pulse', 'explainer', 'email'];
   document.querySelector('.tabs').addEventListener('keydown', function (e) {
@@ -241,65 +260,81 @@
     setActive(order[i]); $('tab-' + order[i]).focus();
   });
 
-  /* ---- editing ---- */
+  /* ---- manual editing (optional) ---- */
   function markEdited() { if (ran) { ran = false; stale(true); } }
   function stale(on) {
     var s = document.getElementById('stalebar');
-    if (on && !s) { s = el('div', 'res info stale show'); s.id = 'stalebar'; s.innerHTML = '<div class="ic">i</div><div>You changed the text after publishing. Approve again to log the new version.</div>'; $('mcpout').insertBefore(s, $('mcpout').firstChild); }
+    if (on && !s) { s = el('div', 'res info'); s.id = 'stalebar'; s.innerHTML = '<div class="ic">i</div><div>You changed the text after publishing. Approve again to log the new version.</div>'; $('mcpout').insertBefore(s, $('mcpout').firstChild); }
     else if (!on && s) s.remove();
   }
-  $('editor').addEventListener('input', function () { if (DOCS[active]._base == null) DOCS[active]._base = DOCS[active].cur; DOCS[active].cur = $('editor').value; markEdited(); var c = allChecks(); renderCounter(); renderChecks(c); renderPreview(); renderTabs(c); renderActions(); renderGate(c); $('edited').style.display = isEdited(active) ? 'inline-flex' : 'none'; $('resetdoc').disabled = !isEdited(active); });
+  $('manual').addEventListener('click', function () { manual = !manual; renderAll(); if (manual) { var f = active === 'email' ? $('m-to') : $('editor'); f.focus(); } });
+  function liveUpdate() { var c = allChecks(); renderCounter(); renderChecks(c); renderCanvas(); renderTabs(c); renderSummary(); renderGate(c);
+    $('edited').style.display = isEdited(active) ? 'inline-flex' : 'none'; $('resetdoc').disabled = !isEdited(active); }
+  $('editor').addEventListener('input', function () { var d = DOCS[active]; if (d._base == null) d._base = d.cur; d.cur = $('editor').value; markEdited(); liveUpdate(); });
   $('editor').addEventListener('change', function () { var d = DOCS[active]; if (d._base != null && d._base !== d.cur) { var cur = d.cur; d.cur = d._base; pushHist(active); d.cur = cur; } d._base = null; renderAll(); });
-  function emailInput() {
-    var e = DOCS.email.cur;
-    e.to = $('m-to').value.split(/[,;\s]+/).filter(Boolean); e.subject = $('m-sub').value; e.note = $('m-note').value;
-    markEdited(); var c = allChecks(); renderCounter(); renderChecks(c); renderPreview(); renderTabs(c); renderActions(); renderGate(c);
-  }
   ['m-to', 'm-sub', 'm-note'].forEach(function (id) {
-    $(id).addEventListener('input', function () { if (DOCS.email._base == null) DOCS.email._base = snapshot('email'); emailInput(); });
-    $(id).addEventListener('change', function () { var d = DOCS.email; if (d._base && d._base !== snapshot('email')) { var s = d._base; d.hist.push(s); d.fut = []; } d._base = null; renderAll(); });
+    $(id).addEventListener('input', function () {
+      var d = DOCS.email; if (d._base == null) d._base = snapshot('email');
+      var e = d.cur; e.to = $('m-to').value.split(/[,;\s]+/).filter(Boolean); e.subject = $('m-sub').value; e.note = $('m-note').value; markEdited(); liveUpdate();
+    });
+    $(id).addEventListener('change', function () { var d = DOCS.email; if (d._base && d._base !== snapshot('email')) { d.hist.push(d._base); d.fut = []; } d._base = null; renderAll(); });
   });
-  $('undo').addEventListener('click', function () { $('editor').blur(); var d = DOCS[active]; if (!d.hist.length) return; d.fut.push(snapshot(active)); restore(active, d.hist.pop()); markEdited(); renderAll(); });
-  $('redo').addEventListener('click', function () { $('editor').blur(); var d = DOCS[active]; if (!d.fut.length) return; d.hist.push(snapshot(active)); restore(active, d.fut.pop()); markEdited(); renderAll(); });
-  $('resetdoc').addEventListener('click', function () { $('editor').blur(); pushHist(active); DOCS[active].cur = JSON.parse(JSON.stringify(DOCS[active].gen)); markEdited(); renderAll(); toast('Back to the generated version (Undo brings your edit back)'); });
+  function doUndo() { var d = DOCS[active]; if (!d.hist.length) return; $('editor').blur(); d.fut.push(snapshot(active)); restore(active, d.hist.pop()); markEdited();
+    d.chat.push({ who: 'ai', html: 'Undone. The ' + TITLES[active].toLowerCase() + ' is back to the previous version.' }); renderAll(); renderThread(); }
+  $('undo').addEventListener('click', doUndo);
+  $('redo').addEventListener('click', function () { var d = DOCS[active]; if (!d.fut.length) return; $('editor').blur(); d.hist.push(snapshot(active)); restore(active, d.fut.pop()); markEdited(); renderAll(); });
+  $('resetdoc').addEventListener('click', function () { $('editor').blur(); pushHist(active); DOCS[active].cur = JSON.parse(JSON.stringify(DOCS[active].gen)); markEdited();
+    DOCS[active].chat.push({ who: 'ai', html: 'Reset to the generated version. (Undo brings your edits back.)', undo: true }); renderAll(); renderThread(); });
 
-  /* ---- instruction box ---- */
-  function say(kind, html) { var s = $('say'); s.className = 'say show ' + kind; s.innerHTML = html; }
+  /* ---- the chat ---- */
+  function autosize() { var t = $('instr'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
+  $('instr').addEventListener('input', autosize);
+  $('instr').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  $('apply').addEventListener('click', send);
   var busy = false;
-  function apply() {
+  function wordsDelta(kind, before, after) {
+    if (kind === 'pulse') return ' (' + R.words(before) + ' \u2192 ' + R.words(after) + ' words)';
+    if (kind === 'explainer') return ' (' + R.parseExplainer(before).bullets.length + ' \u2192 ' + R.parseExplainer(after).bullets.length + ' bullets)';
+    return '';
+  }
+  function failNote(kind) {
+    var bad = R.check(kind, DOCS[kind].cur, CTX).filter(function (x) { return !x.ok; });
+    return bad.length ? '<small>Heads up: <b>' + esc(bad.map(function (x) { return x.label; }).join('; ')) + '</b> needs fixing before you can approve. Ask me to fix it, or undo.</small>' : '<small>All checks still pass.</small>';
+  }
+  function send() {
     if (busy) return;
-    var ins = $('instr').value.trim(); if (!ins) { say('warn', 'Type what you want changed, or tap one of the suggestions.'); return; }
-    var key = $('apikey').value.trim(), kind = active, d = DOCS[kind];
+    var ins = $('instr').value.trim(); if (!ins) return;
+    var kind = active, d = DOCS[kind], key = $('apikey').value.trim();
+    d.chat.push({ who: 'me', html: esc(ins) }); $('instr').value = ''; autosize();
     if (key && kind !== 'email') {
-      busy = true; $('apply').disabled = true; $('apply').textContent = 'Thinking...'; say('ok', 'Asking Claude...');
+      busy = true; $('apply').disabled = true;
+      d.chat.push({ who: 'ai', html: '<span class="typing"><i></i><i></i><i></i></span>', typing: true }); renderThread();
+      var before = d.cur;
       R.claudeRewrite(kind, d.cur, ins, key).then(function (txt) {
-        pushHist(kind); d.cur = txt; markEdited(); $('editor').value = txt; renderAll();
-        var bad = R.check(kind, txt, CTX).filter(function (x) { return !x.ok; });
-        say(bad.length ? 'warn' : 'ok', bad.length ? 'Claude edited it, but <b>' + bad.length + ' check' + (bad.length > 1 ? 's' : '') + ' now fail</b>: ' + esc(bad.map(function (x) { return x.label; }).join('; ')) + '. Undo, or adjust and ask again.' : 'Done. Every check still passes. Use Undo if it is not what you wanted.');
-        $('instr').value = '';
-      }).catch(function (err) { say('err', 'Could not reach Claude: ' + esc(err.message || String(err)) + '. Your text is unchanged.'); })
-        .then(function () { busy = false; $('apply').disabled = false; $('apply').textContent = 'Apply'; });
+        d.chat.pop(); pushHist(kind); d.cur = txt; markEdited();
+        d.chat.push({ who: 'ai', kind: 'ok', undo: true, html: 'Done' + wordsDelta(kind, before, txt) + '.' + failNote(kind) });
+      }).catch(function (err) {
+        d.chat.pop(); d.chat.push({ who: 'ai', kind: 'err', html: 'I could not reach Claude: ' + esc(err.message || String(err)) + '. Your text is unchanged.' });
+      }).then(function () { busy = false; $('apply').disabled = false; renderAll(); renderThread(); });
       return;
     }
-    var r = R.applyRules(kind, d.cur, ins);
+    var before2 = snapshot(kind), r = R.applyRules(kind, d.cur, ins);
     if (r.changed) {
-      pushHist(kind); d.cur = r.text; markEdited(); renderAll(); $('instr').value = '';
-      var bad2 = R.check(kind, d.cur, CTX).filter(function (x) { return !x.ok; });
-      say(bad2.length ? 'warn' : 'ok', '<b>Done.</b> ' + esc(r.notes.join(' ')) + (bad2.length ? ' <br>Heads up: ' + esc(bad2.map(function (x) { return x.label; }).join('; ')) + ' needs fixing before you can approve.' : ''));
-    } else say('warn', esc(r.notes.join(' ')));
+      pushHist(kind); d.cur = r.text; markEdited();
+      d.chat.push({ who: 'ai', kind: 'ok', undo: true, html: esc(r.notes.join(' ')) + esc(kind === 'email' ? '' : wordsDelta(kind, typeof d.gen === 'string' ? before2 : '', d.cur)) + failNote(kind) });
+    } else d.chat.push({ who: 'ai', kind: 'warn', html: esc(r.notes.join(' ')) });
+    renderAll(); renderThread();
   }
-  $('apply').addEventListener('click', apply);
-  $('instr').addEventListener('keydown', function (e) { if (e.key === 'Enter') apply(); });
 
   /* ---------- 4. approval ---------- */
   var ack = $('ack'), approver = $('approver'), abtn = $('approve-btn');
   function recheckGate() { renderGate(allChecks()); }
   ack.addEventListener('change', recheckGate); approver.addEventListener('input', recheckGate);
 
-  function showResult(title, res, extra) {
+  function showResult(title, res) {
     var ok = res.isError !== true, d = el('div', 'res ' + (ok ? 'ok' : 'err'));
-    d.appendChild(el('div', 'ic', ok ? '✓' : '✕'));
-    var t = el('div'); t.appendChild(document.createTextNode(title)); var s = el('small', null, res.content[0].text); t.appendChild(s); d.appendChild(t);
+    d.appendChild(el('div', 'ic', ok ? '\u2713' : '\u2715'));
+    var t = el('div'); t.appendChild(document.createTextNode(title)); t.appendChild(el('small', null, res.content[0].text)); d.appendChild(t);
     $('mcpout').appendChild(d);
   }
   function renderOutputs() {
@@ -318,14 +353,12 @@
     tabs.appendChild(cb); tabs.appendChild(db);
     $('mcpout').appendChild(tabs); $('mcpout').appendChild(pane); show(0);
   }
-  function setStatus(txt, cls) { Array.prototype.forEach.call(document.querySelectorAll('[data-status]'), function (b) { b.textContent = txt; b.className = 'chip ' + cls; b.setAttribute('data-status', ''); b.style.marginLeft = 'auto'; }); }
-
   abtn.addEventListener('click', function () {
     var c = allChecks(); if (failing(c).length) { renderGate(c); return; }
     var who = approver.value.trim(); $('mcpout').innerHTML = ''; stale(false);
     showResult('Logged to the team doc', window.MCP.callTool('append_to_doc', Object.assign({ approved: true, approved_by: who }, docArgs())));
     showResult('Email draft created - not sent', window.MCP.callTool('create_email_draft', Object.assign({ approved: true, approved_by: who }, mailArgs())));
-    renderOutputs(); ran = true; ack.checked = false; renderActions(); setStatus('Done', 'blue'); renderGate(allChecks());
+    renderOutputs(); ran = true; ack.checked = false; renderGate(allChecks());
     toast('Published: doc logged, email drafted (not sent)');
   });
   $('tryunapproved').addEventListener('click', function () {
@@ -336,9 +369,7 @@
     var t = el('div'); t.innerHTML = '<b>That is the safety check working.</b><small>Both actions were refused and nothing was written. The same rule is enforced inside the MCP server, not just on this page.</small>';
     n.appendChild(t); $('mcpout').appendChild(n);
   });
-  $('resetbtn').addEventListener('click', function () {
-    window.MCP.reset(); $('mcpout').innerHTML = ''; ack.checked = false; approver.value = ''; ran = false; renderAll(); toast('Reset - nothing is logged');
-  });
+  $('resetbtn').addEventListener('click', function () { window.MCP.reset(); $('mcpout').innerHTML = ''; ack.checked = false; approver.value = ''; ran = false; renderAll(); toast('Reset - nothing is logged'); });
 
   /* ---------- chrome: scroll-spy, reveal, footer ---------- */
   var links = {}; Array.prototype.forEach.call(document.querySelectorAll('.steps a'), function (a) { links[a.getAttribute('data-s')] = a; });
@@ -351,5 +382,5 @@
   $('foot').innerHTML = 'Student case study for a product-management assignment. <b>Not affiliated with or endorsed by Groww.</b> Reviews are public Google Play content, quoted verbatim; reviewer names are not used. ' +
     'Charge figures are taken from Groww\'s published pricing and help pages on the date shown and can change - check the linked source before relying on them. No email is ever sent.';
 
-  renderChips(); renderAll();
+  renderChips(); renderAll(); renderThread();
 })();

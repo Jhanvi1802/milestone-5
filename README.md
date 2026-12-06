@@ -130,33 +130,35 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 
 Approval is enforced in **two independent places**, and both refuse by default.
 
-### Review, edit, instruct (step 4 on the page)
+### Review & refine - a chat, then approve (steps 3 and 4 on the page)
 
-Step 4 is an editor for the three documents (weekly pulse, fee explainer, email
-draft). The approval payloads in step 3 are always built from the **current
-edited text**, and editing after a publish shows a banner asking you to approve
-again, so the logged version can never differ from what you reviewed.
+Step 3 shows the three drafts (weekly pulse, fee explainer, email) rendered as
+documents, with a chat assistant beside them. You tell it what to change, as you
+would in a chat, and the document updates, with an Undo link on each change.
+Approval is the **last** step, so what you approve is what you reviewed.
 
-- **Edit directly** in the text box; the checks update as you type.
+- **Chat to edit.** Without any key, a built-in rule engine handles common
+  requests offline: "make it shorter", "remove quote 2", "focus actions on
+  support", "replace action 3 with ...", "simplify", "remove bullet 4", "add intro:
+  ...", "to a@b.com". It says what it did, and says so honestly when it cannot map a
+  request. With your own Claude API key (the gear icon; kept in the tab only, never
+  saved), any free-form instruction works, and the result is held to the same
+  checks as a hand edit.
+- **Or edit by hand.** "Edit text" swaps the rendered document for the raw text.
   Undo, Redo and Reset-to-generated are on every document.
-- **Ask for a change** in plain words. Without any key, a built-in rule engine
-  handles common edits offline - "make it shorter", "remove quote 2", "focus
-  actions on support", "replace action 3 with ...", "simplify", "remove bullet
-  4", "subject: ...", "to a@b.com". It states what it understood, and says so
-  when it did not. With your own Claude API key (kept in the tab only, never
-  saved), free-form instructions go to Claude, and the result is held to the
-  same checks as a hand edit.
 - **Live checks** enforce the brief and block approval while any fails:
   pulse <= 250 words, exactly 3 quotes and 3 actions, all four sections;
   **every quote must still appear word for word in the 10,832 real reviews**
   (an invented or altered quote is caught); explainer <= 6 bullets, exactly
   2 `https` source links, a "Last checked" date, no advice wording; email
   subject in the required format and valid recipients.
+- Editing after a publish shows a banner asking you to approve again, so the
+  logged version can never differ from what you reviewed.
 
-### In the prototype - the Approve section
+### In the prototype - step 4, Approve
 
-Both tool calls are rendered with their **full JSON payload** before anything
-runs. The Approve button stays disabled until you have:
+A plain-language summary of both tool calls, plus their **full JSON payload**, is
+shown before anything runs. The Approve button stays disabled until you have:
 
 1. ticked *"I have reviewed what these will write"*, and
 2. entered a name, which is recorded in the audit log

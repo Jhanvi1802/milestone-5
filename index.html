@@ -221,6 +221,50 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
   .cta{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important} .reveal{opacity:1;transform:none}}
+
+/* ---------- chat workspace ---------- */
+.ws{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:16px;align-items:start}
+.canvas{overflow:hidden}
+.ckbar{border-bottom:1px solid var(--line);background:var(--soft)}
+.ckbar summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:12.5px;color:var(--ink3)}
+.ckbar summary::-webkit-details-marker{display:none}
+.ckbar .checks{background:var(--card);border-top:1px solid var(--line)}
+.paper{padding:26px 30px;min-height:420px;max-height:640px;overflow:auto;background:var(--card)}
+.paper.empty{color:var(--ink3)}
+textarea.ed{border-radius:0}
+.mailh{border-top:1px solid var(--line)}
+.chat{display:flex;flex-direction:column;height:640px;overflow:hidden;position:sticky;top:80px}
+.chat .phead{flex:none}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:grid;place-items:center;color:#fff;font-size:15px;flex:none}
+.editing{font-size:12px;color:var(--ink3)}
+.thread{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;animation:rise .25s ease both}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+.msg.ok{border-color:var(--greenL)} .msg.warn{border-color:var(--amberL);background:var(--amberS)} .msg.err{border-color:var(--redL);background:var(--redS)}
+.msg small{display:block;margin-top:6px;color:var(--ink3);font-size:12px}
+.msg button.lnk{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0;font-size:12.5px;margin-top:6px}
+.typing{display:inline-flex;gap:4px;padding:4px 0} .typing i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:blink 1.2s infinite} .typing i:nth-child(2){animation-delay:.2s} .typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{flex:none;padding:12px 14px 14px;border-top:1px solid var(--line);background:var(--card)}
+.composer .chips{margin:0 0 10px}
+.qchip{border:1px solid var(--line);background:var(--soft);color:var(--ink2);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+.qchip:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cbox{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px;background:var(--bg)}
+.cbox:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.cbox textarea{flex:1;border:0;background:transparent;outline:none;resize:none;max-height:120px;padding:7px 0;font-size:14px;line-height:1.5}
+.send{width:38px;height:38px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;font-size:15px;flex:none}
+.send:disabled{opacity:.4;cursor:not-allowed}
+details.gear{position:relative} details.gear summary{list-style:none;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;color:var(--ink2);font-size:16px}
+details.gear summary::-webkit-details-marker{display:none} details.gear summary:hover{background:var(--soft)}
+.gearbox{position:absolute;right:0;top:38px;width:300px;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadowL);font-size:12.5px;color:var(--ink2)}
+.gearbox p{margin:6px 0 10px} .gearbox input{width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+.sumlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.sumlist .si{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.sumlist .si span.n{width:24px;height:24px;border-radius:50%;background:var(--blueS);border:1px solid var(--blueL);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.sumlist .si small{display:block;color:var(--ink2);font-size:12.5px}
+details.pay{margin-bottom:14px} details.pay summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink2)}
+@media (max-width:900px){.ws{grid-template-columns:1fr}.chat{height:560px;position:static}}
 </style>
 </head>
 <body>
@@ -230,8 +274,8 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
   <nav class="steps" aria-label="Workflow steps">
     <a href="#insights" data-s="insights"><b>1</b> Insights</a>
     <a href="#fee" data-s="fee"><b>2</b> The fee</a>
-    <a href="#approve" data-s="approve"><b>3</b> Approve</a>
-    <a href="#edit" data-s="edit"><b>4</b> Review &amp; edit</a>
+    <a href="#edit" data-s="edit"><b>3</b> Review &amp; refine</a>
+    <a href="#approve" data-s="approve"><b>4</b> Approve</a>
   </nav>
   <div class="sp"></div>
   <button class="iconbtn" id="themebtn" aria-label="Toggle dark mode" title="Toggle dark mode">&#9680;</button>
@@ -277,18 +321,62 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
     </div>
   </section>
 
-  <!-- 3 APPROVE -->
+  <!-- 3 REVIEW & REFINE -->
+  <section class="blk reveal" id="edit">
+    <div class="shead"><div class="num">3</div><div><h2>Review &amp; refine</h2>
+      <p>Your three drafts are ready. Tell the assistant what to change, the way you would in a chat, and the document updates. Nothing is published until you approve in step 4.</p></div></div>
+    <div class="tabs" role="tablist" aria-label="Documents">
+      <button class="tab" role="tab" id="tab-pulse" data-k="pulse" aria-selected="true">Weekly pulse <span class="dot"></span></button>
+      <button class="tab" role="tab" id="tab-explainer" data-k="explainer" aria-selected="false">Fee explainer <span class="dot"></span></button>
+      <button class="tab" role="tab" id="tab-email" data-k="email" aria-selected="false">Email draft <span class="dot"></span></button>
+    </div>
+    <div class="ws">
+      <div class="card canvas">
+        <div class="phead">
+          <h4 id="edtitle">Weekly pulse</h4><span class="chip amber" id="edited" style="display:none">Edited</span>
+          <span class="sp"></span><span class="counter" id="counter"></span>
+          <button class="tbtn" id="undo" title="Undo">&#8630; Undo</button>
+          <button class="tbtn" id="redo" title="Redo">Redo &#8631;</button>
+          <button class="tbtn" id="resetdoc" title="Back to the generated version">Reset</button>
+          <button class="tbtn" id="manual" aria-pressed="false" title="Edit the text yourself">&#9998; Edit text</button>
+        </div>
+        <details class="ckbar" id="ckbar"><summary><span class="chip" id="ckstat"></span><span class="ckhint">Checks re-run after every change</span></summary><div class="checks" id="checks"></div></details>
+        <div class="paper doc" id="canvas"></div>
+        <textarea class="ed" id="editor" spellcheck="true" aria-label="Document text" style="display:none"></textarea>
+        <div class="mailh" id="mailfields" style="display:none">
+          <label for="m-to">To</label><input id="m-to" type="text" autocomplete="off">
+          <label for="m-sub">Subject</label><input id="m-sub" type="text" autocomplete="off">
+          <label for="m-note">Opening note</label><input id="m-note" type="text" placeholder="Optional - one line before the pulse" autocomplete="off">
+        </div>
+      </div>
+      <div class="card chat">
+        <div class="phead"><span class="av">&#10024;</span><div><h4 style="margin:0">Assistant</h4><div class="editing" id="editing"></div></div><span class="sp"></span>
+          <details class="gear"><summary title="Optional: use your own Claude API key for free-form requests">&#9881;</summary>
+            <div class="gearbox"><b>Free-form requests (optional)</b>
+              <p>Without a key, a built-in rule engine handles common edits offline. With your own Claude API key, any instruction works. The key stays in this tab only and is never saved. Your instruction and this document are sent to Anthropic's API from your browser.</p>
+              <input type="password" id="apikey" placeholder="sk-ant-..." autocomplete="off" aria-label="Claude API key"></div></details></div>
+        <div class="thread" id="thread" role="log" aria-live="polite"></div>
+        <div class="composer">
+          <div class="chips" id="qchips"></div>
+          <div class="cbox"><textarea id="instr" rows="1" aria-label="Message the assistant" placeholder="Tell it what to change..."></textarea><button class="send" id="apply" aria-label="Send">&#10148;</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 APPROVE -->
   <section class="blk reveal" id="approve">
-    <div class="shead"><div class="num">3</div><div><h2>Approve &amp; publish</h2>
-      <p>Two actions are ready. They use the current text of the drafts (you can edit them in step 4). Neither has run, nothing is written, and no email is sent until you approve.</p></div>
+    <div class="shead"><div class="num">4</div><div><h2>Approve &amp; publish</h2>
+      <p>The last step. Check the summary, then approve. Nothing is written and no email is sent until you do.</p></div>
       <span class="chip blue r" id="s4sub"></span></div>
-    <div class="acts" id="toolcalls"></div>
     <div class="gate">
-      <h3>Your approval</h3>
-      <p class="lead">Approving runs both actions. The email is saved as a draft and is never sent.</p>
+      <h3>Ready to publish?</h3>
+      <p class="lead">Approving runs two actions with the text exactly as it is above. The email is saved as a draft and is never sent.</p>
+      <div class="sumlist" id="summary"></div>
+      <details class="pay"><summary>See the exact payloads</summary><pre class="json" id="payload"></pre></details>
       <div class="block" id="block" role="alert"></div>
       <div class="allok" id="allok">&#10003; All checks pass on all three documents.</div>
-      <label class="chk"><input type="checkbox" id="ack"> I have reviewed what these will write</label>
+      <label class="chk"><input type="checkbox" id="ack"> I have reviewed the drafts above</label>
       <div class="row">
         <input type="text" id="approver" placeholder="Your name (recorded in the audit log)" autocomplete="off" aria-label="Your name">
         <button class="btn pri" id="approve-btn" disabled>Approve &amp; run</button>
@@ -297,49 +385,6 @@ footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-si
       </div>
     </div>
     <div id="mcpout" style="margin-top:18px"></div>
-  </section>
-
-  <!-- 4 REVIEW & EDIT -->
-  <section class="blk reveal" id="edit">
-    <div class="shead"><div class="num">4</div><div><h2>Review &amp; edit</h2>
-      <p>Not quite right? Edit the drafts directly, or tell the assistant what to change. Checks on the right re-run after every edit and must pass. After editing, approve again above to log the new version.</p></div></div>
-    <div class="tabs" role="tablist" aria-label="Documents">
-      <button class="tab" role="tab" id="tab-pulse" data-k="pulse" aria-selected="true">Weekly pulse <span class="dot"></span></button>
-      <button class="tab" role="tab" id="tab-explainer" data-k="explainer" aria-selected="false">Fee explainer <span class="dot"></span></button>
-      <button class="tab" role="tab" id="tab-email" data-k="email" aria-selected="false">Email draft <span class="dot"></span></button>
-    </div>
-    <div class="ws">
-      <div>
-        <div class="card" id="editorcard">
-          <div class="phead">
-            <h4 id="edtitle">Edit</h4><span class="chip amber" id="edited" style="display:none">Edited</span>
-            <span class="sp"></span><span class="counter" id="counter"></span>
-            <button class="tbtn" id="undo" title="Undo">&#8630; Undo</button>
-            <button class="tbtn" id="redo" title="Redo">Redo &#8631;</button>
-            <button class="tbtn" id="resetdoc" title="Back to the generated version">Reset</button>
-          </div>
-          <textarea class="ed" id="editor" spellcheck="true" aria-label="Document text"></textarea>
-          <div class="mailh" id="mailfields" style="display:none;border-radius:0 0 var(--r) var(--r);border-top:0">
-            <label for="m-to">To</label><input id="m-to" type="text" autocomplete="off">
-            <label for="m-sub">Subject</label><input id="m-sub" type="text" autocomplete="off">
-            <label for="m-note">Opening note</label><input id="m-note" type="text" placeholder="Optional - one line before the pulse" autocomplete="off">
-          </div>
-        </div>
-        <div class="ask">
-          <h4>&#10024; Ask for a change</h4>
-          <div class="asks"><input id="instr" type="text" aria-label="Instruction" autocomplete="off" placeholder="Tell it what to change..."><button class="btn blue" id="apply">Apply</button></div>
-          <div class="chips" id="qchips"></div>
-          <div class="say" id="say" role="status"></div>
-          <details class="key"><summary>Want free-form instructions? Add your own Claude API key</summary>
-            <input type="password" id="apikey" placeholder="sk-ant-... (kept in this tab only, never saved)" autocomplete="off">
-            <div style="margin-top:6px">Without a key, a built-in rule engine handles the common edits offline. With a key, your instruction and this document are sent to Anthropic's API from your browser. Results go through the same checks as hand edits.</div>
-          </details>
-        </div>
-      </div>
-      <div>
-        <div class="card" style="margin-bottom:14px"><div class="phead"><h4>Checks</h4><span class="sp"></span><span class="chip" id="ckstat"></span></div><div class="checks" id="checks"></div></div>
-      </div>
-    </div>
   </section>
 
   <footer id="foot"></footer>
