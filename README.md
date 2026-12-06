@@ -113,7 +113,7 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 | `index.html`, `app.js` | the prototype UI, four workflow steps |
 | `pipeline.js` | Step 1 - clustering, theme ranking, quote selection, fee detection |
 | `generators.js` | Steps 2 and 3 - the pulse and the fee explainer |
-| `refine.js` | live guardrails + the instruction-driven editor (offline rules, optional Claude) |
+| `refine.js` | live guardrails + the instruction-driven editor (offline rules, optional API-key rewrite) |
 | `mcp-browser.js` | in-page MCP host, mirrors the stdio server exactly |
 | `mcp-server/server.mjs` | **real MCP server**, JSON-RPC over stdio, zero dependencies |
 | `mcp-server/test-client.mjs` | drives the server, 27 checks, writes `outputs/` |
@@ -142,7 +142,7 @@ Approval is the **last** step, so what you approve is what you reviewed.
   requests offline: "make it shorter", "remove quote 2", "focus actions on
   support", "replace action 3 with ...", "simplify", "remove bullet 4", "add intro:
   ...", "to a@b.com". It says what it did, and says so honestly when it cannot map a
-  request. With your own Claude API key (the gear icon; kept in the tab only, never
+  request. With your own API key (the Key button; kept in the tab only, never
   saved), any free-form instruction works, and the result is held to the same
   checks as a hand edit.
 - **Or edit by hand.** "Edit text" swaps the rendered document for the raw text.

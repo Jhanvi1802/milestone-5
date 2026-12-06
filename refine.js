@@ -28,7 +28,7 @@
     return (String(s).replace(/[#*>|\-]/g, ' ').match(/[A-Za-z0-9₹%.,']+/g) || []).length;
   }
   function norm(s) {
-    return String(s).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    return String(s).toLowerCase().replace(/['']/g, "'").replace(/[""]/g, '"')
       .replace(/\s+/g, ' ').trim();
   }
   function trimTo(t, max) {
@@ -111,7 +111,7 @@
     if (ctx && ctx.reviews) {
       var hay = ctx.reviews.map(function (r) { return norm(r.t); });
       qs.forEach(function (q, i) {
-        var core = norm(q.replace(/\.{3}$/, '').replace(/…$/, ''));
+        var core = norm(q.replace(/\.{3}$/, '').replace(/...$/, ''));
         if (core.length < 12) { bad.push(i + 1); return; }
         if (!hay.some(function (h) { return h.indexOf(core) !== -1; })) bad.push(i + 1);
       });
@@ -177,7 +177,7 @@
     var w = String(s).toLowerCase().match(/\b(first|second|third|fourth|fifth|sixth|last)\b/);
     return w ? map[w[1]] : 0;
   }
-  function clean(s) { return String(s).replace(/^["'“‘]+|["'”’]+$/g, '').trim(); }
+  function clean(s) { return String(s).replace(/^["'"']+|["'"']+$/g, '').trim(); }
 
   function rulesPulse(md, ins) {
     var s = splitSections(md), notes = [], t = ins.toLowerCase(), changed = false;
@@ -303,7 +303,7 @@
     var r = kind === 'pulse' ? rulesPulse(doc, instruction)
           : kind === 'explainer' ? rulesExplainer(doc, instruction) : rulesEmail(doc, instruction);
     if (!r.changed && !r.notes.length) r.notes.push('I could not map that to an edit offline. ' + HELP(kind) +
-      ' For free-form requests, add a Claude API key below.');
+      ' For free-form requests, add an API key below.');
     if (!r.changed && r.notes.length && !/^Say|^There is|^Already|^Nothing/.test(r.notes[0])) r.notes.push(HELP(kind));
     return r;
   }

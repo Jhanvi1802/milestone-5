@@ -35,7 +35,7 @@
     });
     close(); return out.join('');
   }
-  function stars(n) { return '<span class="stars" aria-label="' + n + ' star">' + '★'.repeat(n) + '☆'.repeat(5 - n) + '</span>'; }
+  function stars(n) { return '<span class="stars" aria-label="' + n + ' star">' + n + '/5' + '</span>'; }
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
@@ -177,7 +177,7 @@
   function renderChecks(c) {
     var list = c[active], bad = list.filter(function (x) { return !x.ok; }).length;
     $('checks').innerHTML = list.map(function (x) {
-      return '<div class="ck ' + (x.ok ? 'ok' : 'no') + '"><i>' + (x.ok ? '\u2713' : '\u2715') + '</i><div>' + esc(x.label) + '<small>' + esc(x.detail) + '</small></div></div>';
+      return '<div class="ck ' + (x.ok ? 'ok' : 'no') + '"><i>' + (x.ok ? 'OK' : 'x') + '</i><div>' + esc(x.label) + '<small>' + esc(x.detail) + '</small></div></div>';
     }).join('');
     var s = $('ckstat'); s.textContent = bad ? bad + ' of ' + list.length + ' checks to fix' : 'All ' + list.length + ' checks pass'; s.className = 'chip' + (bad ? ' red' : '');
     if (bad) $('ckbar').open = true;
@@ -222,7 +222,7 @@
       var d = el('div', 'msg ' + (m.who === 'me' ? 'me' : 'ai') + (m.kind ? ' ' + m.kind : ''));
       d.innerHTML = m.html;
       if (m.undo && i === DOCS[active].chat.length - 1 && DOCS[active].hist.length) {
-        var b = el('button', 'lnk', '\u21B6 Undo this change'); b.type = 'button'; b.addEventListener('click', doUndo); d.appendChild(b);
+        var b = el('button', 'lnk', '\Undo this change'); b.type = 'button'; b.addEventListener('click', doUndo); d.appendChild(b);
       }
       t.appendChild(d);
     });
@@ -234,7 +234,7 @@
     $('canvas').style.display = manual ? 'none' : 'block';
     $('editor').style.display = manual && !isEmail ? 'block' : 'none';
     $('mailfields').style.display = manual && isEmail ? 'grid' : 'none';
-    $('manual').setAttribute('aria-pressed', manual); $('manual').textContent = manual ? '\u2713 Done editing' : '\u270E Edit text';
+    $('manual').setAttribute('aria-pressed', manual); $('manual').textContent = manual ? '\Done editing' : '\Edit text';
     if (!isEmail && document.activeElement !== $('editor')) $('editor').value = d.cur;
     if (isEmail) {
       var e = d.cur;
@@ -293,8 +293,8 @@
   $('apply').addEventListener('click', send);
   var busy = false;
   function wordsDelta(kind, before, after) {
-    if (kind === 'pulse') return ' (' + R.words(before) + ' \u2192 ' + R.words(after) + ' words)';
-    if (kind === 'explainer') return ' (' + R.parseExplainer(before).bullets.length + ' \u2192 ' + R.parseExplainer(after).bullets.length + ' bullets)';
+    if (kind === 'pulse') return ' (' + R.words(before) + ' to ' + R.words(after) + ' words)';
+    if (kind === 'explainer') return ' (' + R.parseExplainer(before).bullets.length + ' to ' + R.parseExplainer(after).bullets.length + ' bullets)';
     return '';
   }
   function failNote(kind) {
@@ -314,7 +314,7 @@
         d.chat.pop(); pushHist(kind); d.cur = txt; markEdited();
         d.chat.push({ who: 'ai', kind: 'ok', undo: true, html: 'Done' + wordsDelta(kind, before, txt) + '.' + failNote(kind) });
       }).catch(function (err) {
-        d.chat.pop(); d.chat.push({ who: 'ai', kind: 'err', html: 'I could not reach Claude: ' + esc(err.message || String(err)) + '. Your text is unchanged.' });
+        d.chat.pop(); d.chat.push({ who: 'ai', kind: 'err', html: 'I could not reach the model: ' + esc(err.message || String(err)) + '. Your text is unchanged.' });
       }).then(function () { busy = false; $('apply').disabled = false; renderAll(); renderThread(); });
       return;
     }
@@ -333,7 +333,7 @@
 
   function showResult(title, res) {
     var ok = res.isError !== true, d = el('div', 'res ' + (ok ? 'ok' : 'err'));
-    d.appendChild(el('div', 'ic', ok ? '\u2713' : '\u2715'));
+    d.appendChild(el('div', 'ic', ok ? 'OK' : 'x'));
     var t = el('div'); t.appendChild(document.createTextNode(title)); t.appendChild(el('small', null, res.content[0].text)); d.appendChild(t);
     $('mcpout').appendChild(d);
   }

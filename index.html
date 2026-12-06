@@ -160,7 +160,7 @@ details.key input{margin-top:8px;width:100%;padding:9px 12px;border-radius:9px;b
 .checks{padding:6px 16px 14px}
 .ck{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .ck:last-child{border-bottom:0}
-.ck i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:800;margin-top:1px}
+.ck i{flex:none;min-width:24px;height:20px;padding:0 4px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:800;margin-top:1px}
 .ck.ok i{background:var(--greenS);color:var(--greenD);border:1px solid var(--greenL)} .ck.no i{background:var(--redS);color:var(--red);border:1px solid var(--redL)}
 .ck small{display:block;color:var(--ink3);font-size:12px}
 .ck.no small{color:var(--red)}
@@ -198,7 +198,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--green)}
 .row input[type=text]:focus{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 20%,transparent)}
 .res{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:14px;animation:rise .35s ease both}
 .res.ok{background:var(--greenS);border:1px solid var(--greenL)} .res.err{background:var(--redS);border:1px solid var(--redL)} .res.info{background:var(--blueS);border:1px solid var(--blueL)}
-.res .ic{font-weight:800;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.res .ic{font-weight:800;flex:none;min-width:28px;height:24px;padding:0 4px;border-radius:12px;display:grid;place-items:center;font-size:11px}
 .res.ok .ic{background:var(--green);color:#042b21} .res.err .ic{background:#EF6A5E;color:#fff} .res.info .ic{background:var(--blue);color:#fff}
 .res small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -235,7 +235,7 @@ textarea.ed{border-radius:0}
 .mailh{border-top:1px solid var(--line)}
 .chat{display:flex;flex-direction:column;height:640px;overflow:hidden;position:sticky;top:80px}
 .chat .phead{flex:none}
-.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:grid;place-items:center;color:#fff;font-size:15px;flex:none}
+.av{width:32px;height:32px;border-radius:50%;font-weight:700;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:grid;place-items:center;color:#fff;font-size:15px;flex:none}
 .editing{font-size:12px;color:var(--ink3)}
 .thread{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
 .msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;animation:rise .25s ease both}
@@ -278,21 +278,21 @@ details.pay{margin-bottom:14px} details.pay summary{cursor:pointer;font-size:12.
     <a href="#approve" data-s="approve"><b>4</b> Approve</a>
   </nav>
   <div class="sp"></div>
-  <button class="iconbtn" id="themebtn" aria-label="Toggle dark mode" title="Toggle dark mode">&#9680;</button>
-  <button class="cta" id="jump">Go to approval &rarr;</button>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle dark mode" title="Toggle dark mode">Dark</button>
+  <button class="cta" id="jump">Go to approval</button>
 </div></header>
 
 <main class="wrap">
   <div class="hero">
-    <span class="eyebrow">Groww &middot; weekly product + support workflow</span>
+    <span class="eyebrow">Groww, weekly product + support workflow</span>
     <h1>Turn app reviews into <em>decisions</em>, weekly.</h1>
     <p id="heroline">Reads what users say in the app store, finds the charge they keep misunderstanding, and drafts both the internal update and the customer-ready explanation. You edit it, then approve it.</p>
     <div class="stats" id="stats"></div>
     <div class="flow" aria-label="Pipeline status">
-      <span class="node"><b>&#10003;</b> Reviews read</span><span class="link"></span>
-      <span class="node"><b>&#10003;</b> Themes found</span><span class="link"></span>
-      <span class="node"><b>&#10003;</b> Fee detected</span><span class="link"></span>
-      <span class="node"><b>&#10003;</b> Drafts written</span><span class="link"></span>
+      <span class="node"><b>1</b> Reviews read</span><span class="link"></span>
+      <span class="node"><b>2</b> Themes found</span><span class="link"></span>
+      <span class="node"><b>3</b> Fee detected</span><span class="link"></span>
+      <span class="node"><b>4</b> Drafts written</span><span class="link"></span>
       <span class="node wait"><b>!</b> Waiting for your approval</span>
     </div>
   </div>
@@ -335,10 +335,10 @@ details.pay{margin-bottom:14px} details.pay summary{cursor:pointer;font-size:12.
         <div class="phead">
           <h4 id="edtitle">Weekly pulse</h4><span class="chip amber" id="edited" style="display:none">Edited</span>
           <span class="sp"></span><span class="counter" id="counter"></span>
-          <button class="tbtn" id="undo" title="Undo">&#8630; Undo</button>
-          <button class="tbtn" id="redo" title="Redo">Redo &#8631;</button>
+          <button class="tbtn" id="undo" title="Undo">Undo</button>
+          <button class="tbtn" id="redo" title="Redo">Redo</button>
           <button class="tbtn" id="resetdoc" title="Back to the generated version">Reset</button>
-          <button class="tbtn" id="manual" aria-pressed="false" title="Edit the text yourself">&#9998; Edit text</button>
+          <button class="tbtn" id="manual" aria-pressed="false" title="Edit the text yourself">Edit text</button>
         </div>
         <details class="ckbar" id="ckbar"><summary><span class="chip" id="ckstat"></span><span class="ckhint">Checks re-run after every change</span></summary><div class="checks" id="checks"></div></details>
         <div class="paper doc" id="canvas"></div>
@@ -350,15 +350,15 @@ details.pay{margin-bottom:14px} details.pay summary{cursor:pointer;font-size:12.
         </div>
       </div>
       <div class="card chat">
-        <div class="phead"><span class="av">&#10024;</span><div><h4 style="margin:0">Assistant</h4><div class="editing" id="editing"></div></div><span class="sp"></span>
-          <details class="gear"><summary title="Optional: use your own Claude API key for free-form requests">&#9881;</summary>
+        <div class="phead"><span class="av">A</span><div><h4 style="margin:0">Assistant</h4><div class="editing" id="editing"></div></div><span class="sp"></span>
+          <details class="gear"><summary title="Optional: use your own API key for free-form requests">Key</summary>
             <div class="gearbox"><b>Free-form requests (optional)</b>
-              <p>Without a key, a built-in rule engine handles common edits offline. With your own Claude API key, any instruction works. The key stays in this tab only and is never saved. Your instruction and this document are sent to Anthropic's API from your browser.</p>
-              <input type="password" id="apikey" placeholder="sk-ant-..." autocomplete="off" aria-label="Claude API key"></div></details></div>
+              <p>Without a key, a built-in rule engine handles common edits offline. With your own API key, any instruction works. The key stays in this tab only and is never saved. Your instruction and this document are sent to Anthropic's API from your browser.</p>
+              <input type="password" id="apikey" placeholder="sk-ant-..." autocomplete="off" aria-label="API key"></div></details></div>
         <div class="thread" id="thread" role="log" aria-live="polite"></div>
         <div class="composer">
           <div class="chips" id="qchips"></div>
-          <div class="cbox"><textarea id="instr" rows="1" aria-label="Message the assistant" placeholder="Tell it what to change..."></textarea><button class="send" id="apply" aria-label="Send">&#10148;</button></div>
+          <div class="cbox"><textarea id="instr" rows="1" aria-label="Message the assistant" placeholder="Tell it what to change..."></textarea><button class="send" id="apply" aria-label="Send">Send</button></div>
         </div>
       </div>
     </div>
@@ -375,7 +375,7 @@ details.pay{margin-bottom:14px} details.pay summary{cursor:pointer;font-size:12.
       <div class="sumlist" id="summary"></div>
       <details class="pay"><summary>See the exact payloads</summary><pre class="json" id="payload"></pre></details>
       <div class="block" id="block" role="alert"></div>
-      <div class="allok" id="allok">&#10003; All checks pass on all three documents.</div>
+      <div class="allok" id="allok">All checks pass on all three documents.</div>
       <label class="chk"><input type="checkbox" id="ack"> I have reviewed the drafts above</label>
       <div class="row">
         <input type="text" id="approver" placeholder="Your name (recorded in the audit log)" autocomplete="off" aria-label="Your name">
@@ -391,11 +391,11 @@ details.pay{margin-bottom:14px} details.pay summary{cursor:pointer;font-size:12.
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data/corpus.js?v=20261206b"></script>
-<script src="pipeline.js?v=20261206b"></script>
-<script src="generators.js?v=20261206b"></script>
-<script src="refine.js?v=20261206b"></script>
-<script src="mcp-browser.js?v=20261206b"></script>
-<script src="app.js?v=20261206b"></script>
+<script src="data/corpus.js?v=20261206c"></script>
+<script src="pipeline.js?v=20261206c"></script>
+<script src="generators.js?v=20261206c"></script>
+<script src="refine.js?v=20261206c"></script>
+<script src="mcp-browser.js?v=20261206c"></script>
+<script src="app.js?v=20261206c"></script>
 </body>
 </html>
