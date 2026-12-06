@@ -7,7 +7,7 @@ then logged through **approval-gated MCP tool calls** - nothing is written or
 drafted until a human approves the exact payload.
 
 **Live prototype:** https://jhanvi1802.github.io/groww-product-pulse/
-**Product:** Groww | **Corpus:** 12,300 public Google Play reviews, 16 Aug - 8 Nov 2026
+**Product:** Groww | **Corpus:** 10,832 public Google Play reviews, 13 Sep - 5 Dec 2026 (12 weeks)
 
 ---
 
@@ -29,32 +29,48 @@ drafted until a human approves the exact payload.
 **Brokerage on an equity order.**
 
 This was derived from the corpus, not chosen in advance. Within the
-"Charges & fee transparency" theme (189 substantive reviews), the specific
+"Charges & fee transparency" theme (164 substantive reviews), the specific
 charges users name break down as:
 
 | Charge named | Reviews | 1-2 star |
 |---|---|---|
-| **Brokerage on equity orders** | **71** | **43** |
-| Account maintenance (AMC) | 10 | 6 |
-| DP / demat sell charge | 5 | 5 |
-| Intraday auto square-off | 5 | 5 |
+| **Brokerage on equity orders** | **59** | **35** |
+| Account maintenance (AMC) | 9 | 5 |
+| DP / demat sell charge | 5 | 4 |
+| Intraday auto square-off | 4 | 4 |
 | GST / STT / stamp duty | 4 | 4 |
-| Mutual fund expense ratio | 3 | 3 |
+| Mutual fund expense ratio | 2 | 2 |
 
-Reading the actual review text, the confusion is specific and repeatable:
+Reading the actual review text, the confusion is not about the headline rate.
+It is that **the total cost of an order is not visible or itemised before it
+happens**. The reviews say it in their own words (verbatim, review ids in
+[`data/reviews.csv`](data/reviews.csv)):
 
-- users read "₹20" as a **flat fee** rather than *the lower of ₹20 or 0.1%, per order*
-- they do not expect brokerage **per executed order**, so an active day compounds
-- several explicitly believe **delivery buys are free**, comparing against brokers
-  who charge zero delivery brokerage - *"there is no brokerage on buy of shares
-  groww is charging on buy of shares also"*
-- the gap between order value and portfolio value is read as concealment -
-  *"Too many hidden charges"*, *"they deduct small amounts... hoping people won't notice"*
+- **Not shown before confirming** - *"the per-order charges and other deductions
+  are not clearly displayed. Customers should be able to see the complete
+  brokerage, transaction charges, taxes, and total deductions before confirming
+  every order."* (3-star, 9 Nov, `2c7dcabf`)
+- **Not itemised afterwards** - *"should mention brokerage and tax charges after
+  each transaction a little clearly"* (5-star, 28 Oct, `beccc5b7`)
+- **Charged on the buy leg** - *"there is no brokerage on buy of shares groww is
+  charging on buy of shares also"* (26 Oct)
+- **Small trades feel the hit** - *"BROKERAGE OF RS.110.45 DEDUCTED OUT OF RS.230
+  PROFIT"* (3-star, 18 Sep, `5ef1531e`)
+- **Read as concealment** - *"They deduct small amounts from customers' accounts,
+  seemingly hoping that people won't notice these minor charges."* (1-star, 8 Nov, `cd911c00`)
 
-So the explainer does not describe brokerage in the abstract. It addresses the
-four misreadings above, in that order, and separates **brokerage** from the
-**statutory bundle** (STT, stamp duty, exchange, SEBI, GST, DP on sell) that
-users currently experience as one unexplained number.
+An honest note on what the data does **not** show: no review in this window
+states outright that "Rs 20 is a flat fee". The explainer still states the
+formula ("lower of Rs 20 or 0.1%, per executed order") because that is the
+fact the pricing page and Groww's own help article S2 use to answer the
+"why was I charged more than Rs 20?" question - but the finding itself rests on
+the visibility and itemisation complaints above.
+
+So the explainer does not describe brokerage in the abstract. It answers the
+questions those reviews raise - how much, per what, on which leg, and what is
+added on top - and separates **brokerage** from the **statutory bundle** (STT,
+stamp duty, exchange, SEBI, GST, DP on sell) that users experience as one
+unexplained number.
 
 ---
 
@@ -99,8 +115,8 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 | `mcp-browser.js` | in-page MCP host, mirrors the stdio server exactly |
 | `mcp-server/server.mjs` | **real MCP server**, JSON-RPC over stdio, zero dependencies |
 | `mcp-server/test-client.mjs` | drives the server, 27 checks, writes `outputs/` |
-| `data/reviews.csv` | 12,300 public reviews, the full corpus |
-| `data/corpus.js` | the 1,581 substantive reviews the page analyses live |
+| `data/reviews.csv` | 10,832 public reviews, the full corpus |
+| `data/corpus.js` | the 1,328 substantive reviews the page analyses live |
 | `outputs/` | the appended doc, the structured entry, the email draft, the audit log |
 | `sources.csv` | the 6 official URLs |
 
@@ -196,7 +212,7 @@ timestamp and the approver's name.
 ## 4. How the workflow works
 
 ```
-data/corpus.js  (1,581 substantive reviews, from 12,300)
+data/corpus.js  (1,328 substantive reviews, from 10,832)
       |
   Step 1  pipeline.js
       |     cluster into <= 5 themes     -> rank -> take top 3
@@ -226,9 +242,9 @@ changed the ranking. The patterns are anchored for that reason.
 
 | # | Theme | Reviews | 1-2 star |
 |---|---|---|---|
-| 1 | App reliability & order execution | 216 | 64% |
-| 2 | Charges & fee transparency | 189 | 68% |
-| 3 | Support unresponsive | 177 | 83% |
+| 1 | App reliability & order execution | 179 | 65% |
+| 2 | Charges & fee transparency | 164 | 66% |
+| 3 | Support unresponsive | 135 | 81% |
 | 4 | Money movement delays | 50 | 58% |
 | 5 | Account opening & KYC | 34 | 74% |
 
@@ -241,15 +257,15 @@ rate, which volume alone would hide.
 ## 5. The data, and how it was collected
 
 - **Source:** public Google Play reviews for Groww, package `com.nextbillion.groww`
-- **Collected:** 9 Nov 2026, paging the newest-first review feed to the 12-week boundary
-- **Window:** 16 Aug 2026 - 8 Nov 2026, exactly **12.0 weeks** (the brief asks for 8-12)
-- **Volume:** 12,300 reviews, de-duplicated by review id
-- **Rating mix:** 1-star 1,307 | 2-star 196 | 3-star 331 | 4-star 1,004 | 5-star 9,462
+- **Collected:** 6 Dec 2026 with [`tools/collect_reviews.py`](tools/collect_reviews.py), paging the newest-first review feed to the 12-week boundary
+- **Window:** 13 Sep 2026 - 5 Dec 2026, **12 weeks** (the brief asks for 8-12)
+- **Volume:** 10,832 reviews, de-duplicated by review id
+- **Rating mix:** 1-star 1,086 | 2-star 153 | 3-star 262 | 4-star 884 | 5-star 8,447
 
-**Why only 1,581 are analysed.** The median review is **9 characters** long -
+**Why only 1,328 are analysed.** The median review is **9 characters** long -
 overwhelmingly "Good", "Nice", "Best app". Reviews under 60 characters cannot
-carry a theme, so the analysis runs on the 1,581 substantive ones. The full
-12,300 remain in `data/reviews.csv` so the filter can be checked or changed.
+carry a theme, so the analysis runs on the 1,328 substantive ones. The full
+10,832 remain in `data/reviews.csv` so the filter can be checked or changed.
 
 **Reviewer names are not carried.** The reviews are public, but a name adds
 nothing to the analysis. Each row keeps a stable pseudonymous `author_ref` so
@@ -283,7 +299,7 @@ write and every refusal.
 
 ## 7. Source list
 
-Six official pages. No blogs, no aggregators. All returned HTTP 200 on 9 Nov 2026.
+Six official pages. No blogs, no aggregators. All returned HTTP 200 on 6 Dec 2026.
 Machine-readable copy with per-source notes: [`sources.csv`](sources.csv).
 
 | # | Publisher | Page | URL |
@@ -303,12 +319,12 @@ cites them rather than the pricing table alone.
 
 ## 8. Known limits
 
-1. **Fee figures are a snapshot.** Read from Groww's own pages on 9 Nov 2026 and
+1. **Fee figures are a snapshot.** Read from Groww's own pages and re-checked on 6 Dec 2026 and
    baked into `generators.js`. Charges change. Every output carries
    *"Last checked"* and links the source; the app does not re-fetch.
 
 2. **Clustering is lexical, not semantic.** Five hand-built pattern sets, which
-   is interpretable and auditable but will miss paraphrases. 915 of 1,581
+   is interpretable and auditable but will miss paraphrases. 759 of 1,328
    substantive reviews match no theme and are counted as unassigned rather than
    forced into one.
 
@@ -319,7 +335,7 @@ cites them rather than the pricing table alone.
    sentiment model is used, so sarcasm and mixed reviews are not detected.
 
 5. **Play Store reviews are a biased sample.** They skew to the delighted and
-   the furious - 77% are 5-star and 11% are 1-star, with little in between. These are
+   the furious - 78% are 5-star and 10% are 1-star, with little in between. These are
    signals to investigate, not a measure of the user base.
 
 6. **One platform.** Android only. iOS reviews may differ.

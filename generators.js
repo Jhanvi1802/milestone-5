@@ -28,7 +28,7 @@
     if (t.length <= max) return t;
     var cut = t.slice(0, max);
     var sp = cut.lastIndexOf(' ');
-    return cut.slice(0, sp > 40 ? sp : max) + '...';
+    return cut.slice(0, sp > 40 ? sp : max).replace(/[.\s]+$/, '') + '...';
   }
 
   /* ---------- grounded fee facts, per charge the pipeline can surface ---------- */
@@ -40,7 +40,7 @@
       bullets: [
         'Groww charges the **lower of ₹20 or 0.1% of the order value** per executed order, not a flat ₹20. The stated minimum is the lower of ₹5 or 2.5% of trade value.',
         'It is charged **per executed order**. Several orders in one day each carry their own brokerage, so a day of active trading totals well above ₹20.',
-        'For **delivery**, brokerage applies to **both the buy and the sell** leg. This is the single most common misreading in the reviews.',
+        'For **delivery**, brokerage applies to **both the buy and the sell** leg. Buying for delivery is not brokerage-free.',
         'Statutory and exchange levies are charged **on top of brokerage**: STT (0.1% on buy and sell for delivery; 0.025% on the sell leg for intraday), stamp duty (0.015% on buy for delivery, 0.003% intraday), exchange transaction charges (NSE 0.00307%, BSE 0.00375%) and the SEBI turnover fee (0.0001%).',
         '**GST at 18%** applies to brokerage, DP, exchange and SEBI charges - but **not** to STT or stamp duty.',
         'Selling from **delivery** also attracts a **DP charge**: ₹16.5 from Groww plus the depository\'s ₹3.5 (₹3.25 for women investors), plus GST. Account opening and annual maintenance are listed at ₹0.'
@@ -107,9 +107,10 @@
     }).join('\n\n');
 
     var chargeTotal = a.themes.filter(function (x) { return x.name.indexOf('Charges') === 0; })[0].count;
+    var worst = t.slice().sort(function (x, y) { return y.negRate - x.negRate; })[0];
     var obs =
-      'Volume is not the whole story: **' + t[2].name.toLowerCase() + '** has the worst negative rate at ' +
-      t[2].negRate + '%. Within charges, **' + fee.label.toLowerCase() + '** is named in ' + fee.count +
+      'Volume is not the whole story: **' + worst.name.toLowerCase() + '** has the worst negative rate at ' +
+      worst.negRate + '%. Within charges, **' + fee.label.toLowerCase() + '** is named in ' + fee.count +
       ' of ' + chargeTotal + ' reviews. The complaint is rarely the amount - it is that the number ' +
       'was not predictable before the order.';
 

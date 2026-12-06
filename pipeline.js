@@ -106,11 +106,26 @@
 
     var top = ranked.slice(0, TOP_N);
 
-    /* one verbatim quote per top theme: negative, readable, most upvoted */
+    /* one verbatim quote per top theme: negative, readable, and a strong match
+       for the theme (2+ patterns hit when any exist), then most upvoted. Without the
+       strength rule a stray word such as "deposited" can win the slot. */
+    function byUpvotes(a, b) { return b.u - a.u; }
     var quotes = top.map(function (t) {
       var pool = buckets[t.name].filter(function (r) {
         return r.r <= 2 && r.t.length >= 90 && r.t.length <= 240 && asciiRatio(r.t) > 0.98;
-      }).sort(function (a, b) { return b.u - a.u; });
+      });
+      if (t.name === 'Charges & fee transparency') {
+        /* The quote should evidence the *confusion* the explainer answers:
+           prefer reviews that call charges confusing / hidden / unexplained,
+           and failing that ones that at least name the leading fee. */
+        var confusion = /confus|not clearly|unclear|hidden|not showing|not transparent|misleading/i;
+        var cue = pool.filter(function (r) { return confusion.test(r.t) && /charge|fee|brokerage/i.test(r.t); });
+        var named = pool.filter(function (r) { return CHARGE_KINDS[0].pat.test(r.t); });
+        if (cue.length) pool = cue; else if (named.length) pool = named;
+      }
+      var strong = pool.filter(function (r) { return (r._hits || []).length >= 2; });
+      if (strong.length) pool = strong;
+      pool.sort(byUpvotes);
       var q = pool[0];
       return q ? {
         theme: t.name, text: q.t, rating: q.r, date: q.d,

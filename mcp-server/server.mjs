@@ -53,7 +53,7 @@ const TOOLS = [
       properties: {
         approved: { type: 'boolean', description: 'Must be true. Set only after a human approves.' },
         approved_by: { type: 'string', description: 'Who approved it.' },
-        date: { type: 'string', description: 'Week of, e.g. "9 Nov 2026".' },
+        date: { type: 'string', description: 'Week of, e.g. "6 Dec 2026".' },
         top_themes: { type: 'array', items: { type: 'string' }, description: 'Top 3 themes.' },
         weekly_pulse: { type: 'string', description: 'The <=250 word pulse, markdown.' },
         identified_fee_issue: { type: 'string', description: 'The fee/charge users are confused by.' },

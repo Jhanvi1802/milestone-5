@@ -1,23 +1,23 @@
 # Weekly Product Pulse - Groww
-**Week of 16 Nov 2026** | 12,300 public Play Store reviews, 2026-08-16 to 2026-11-08
+**Week of 6 Dec 2026** | 10,832 public Play Store reviews, 2026-09-13 to 2026-12-05
 
 ## Top themes
-1. **App reliability & order execution** - 216 reviews, 64% rated 1-2 star
-2. **Charges & fee transparency** - 189 reviews, 68% rated 1-2 star
-3. **Support unresponsive** - 177 reviews, 83% rated 1-2 star
+1. **App reliability & order execution** - 179 reviews, 65% rated 1-2 star
+2. **Charges & fee transparency** - 164 reviews, 66% rated 1-2 star
+3. **Support unresponsive** - 135 reviews, 81% rated 1-2 star
 
 ## What users said
 > "poor services, order placing gets stuck. many times loss booked due to platform inconvenience. even..."
-> - 1-star 2026-09-18, 111 upvotes
+> - 1-star 2026-09-18, 126 upvotes
 
-> "Very bad experience. Too many hidden charges.... interphase is Good. But Not for intraday or small..."
-> - 1-star 2026-08-19, 18 upvotes
+> "Groww is not beginner-friendly. The app looks simple, but its charges and fee structure are confusing..."
+> - 1-star 2026-11-19, 6 upvotes
 
-> "customer support is very bad . Human agents are not replying in chat and there is a very large time of..."
-> - 1-star 2026-09-07, 14 upvotes
+> "For the past three days I have not been able to open the dashboard in Mutual Fund. I have been calling..."
+> - 1-star 2026-10-08, 8 upvotes
 
 ## Key observation
-Volume is not the whole story: **support unresponsive** has the worst negative rate at 83%. Within charges, **brokerage on equity orders** is named in 71 of 189 reviews. The complaint is rarely the amount - it is that the number was not predictable before the order.
+Volume is not the whole story: **support unresponsive** has the worst negative rate at 81%. Within charges, **brokerage on equity orders** is named in 59 of 164 reviews. The complaint is rarely the amount - it is that the number was not predictable before the order.
 
 ## Three things we could do
 1. Show a **pre-trade cost breakdown** on the order screen: brokerage, STT, stamp duty, exchange, SEBI and GST as separate lines.
