@@ -6,7 +6,8 @@ customer explanation** for whichever fee users are most confused by. Both are
 then logged through **approval-gated MCP tool calls** - nothing is written or
 drafted until a human approves the exact payload.
 
-**Live prototype:** https://jhanvi1802.github.io/groww-product-pulse/
+**Live prototype:** https://jhanvi1802.github.io/milestone-5/  
+**Repository:** https://github.com/Jhanvi1802/milestone-5
 **Product:** Groww | **Corpus:** 10,832 public Google Play reviews, 13 Sep - 5 Dec 2026 (12 weeks)
 
 ---
