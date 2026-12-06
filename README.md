@@ -123,6 +123,7 @@ node mcp-server/server.mjs      # JSON-RPC 2.0 over stdio
 | `tools/collect_reviews.py` | re-collects the 12-week review window |
 | `outputs/` | the appended doc, the structured entry, the email draft, the audit log |
 | `sources.csv` | the 6 official URLs |
+| `docs/screenshots/` | screenshots of the chat editor, the email draft, a blocked approval, and the published output |
 
 ---
 
@@ -160,7 +161,7 @@ Approval is the **last** step, so what you approve is what you reviewed.
 A plain-language summary of both tool calls, plus their **full JSON payload**, is
 shown before anything runs. The Approve button stays disabled until you have:
 
-1. ticked *"I have reviewed what these will write"*, and
+1. ticked *"I have reviewed the drafts above"*, and
 2. entered a name, which is recorded in the audit log
 
 There is also a **"Test the safety gate"** button. It issues both calls with
@@ -245,11 +246,15 @@ data/corpus.js  (1,328 substantive reviews, from 10,832)
       |
   Step 1  pipeline.js
       |     cluster into <= 5 themes     -> rank -> take top 3
-      |     pick 3 verbatim quotes       -> one per top theme, negative, most upvoted
+      |     pick 3 verbatim quotes       -> one per top theme: negative, a strong theme match,
+      |                                     most upvoted; the charges quote prefers reviews
+      |                                     that call the charges confusing or hidden
       |     count named charges          -> the leading fee confusion
       |
   Step 2  generators.js  weekly pulse, <= 250 words
   Step 3  generators.js  fee explainer, <= 6 bullets, 2 official links, "Last checked"
+      |
+  Review & refine   chat + live checks   <-- a human edits; checks must pass
       |
   Publish  approval gate  <-- a human approves the exact payloads here
       |
@@ -274,8 +279,8 @@ changed the ranking. The patterns are anchored for that reason.
 | 1 | App reliability & order execution | 179 | 65% |
 | 2 | Charges & fee transparency | 164 | 66% |
 | 3 | Support unresponsive | 135 | 81% |
-| 4 | Money movement delays | 50 | 58% |
-| 5 | Account opening & KYC | 34 | 74% |
+| 4 | Money movement delays | 61 | 62% |
+| 5 | Account opening & KYC | 30 | 80% |
 
 The pulse's key observation leans on the third column rather than the second:
 *support* is only the third-largest theme but has by far the worst negative
@@ -314,6 +319,7 @@ Nothing in this repository is a synthesised or illustrative review.
 | Weekly product pulse (MD) | [`outputs/weekly-pulse.md`](outputs/weekly-pulse.md) |
 | Notes/Doc snippet showing appended entry | [`outputs/product-pulse-doc.md`](outputs/product-pulse-doc.md) and [`outputs/doc-entry.json`](outputs/doc-entry.json) |
 | Email draft text | [`outputs/email-draft.txt`](outputs/email-draft.txt) |
+| Email draft screenshot + UI screenshots | [`docs/screenshots/`](docs/screenshots/) |
 | Reviews CSV sample | [`data/reviews.csv`](data/reviews.csv) |
 | Source list (4-6 URLs) | [`sources.csv`](sources.csv) - 6 URLs, all verified live |
 | README: how to run | [section 2](#2-how-to-run) |
